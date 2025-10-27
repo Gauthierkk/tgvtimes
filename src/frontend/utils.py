@@ -107,7 +107,7 @@ def format_journey_data(journeys: list, sort_by: str = "departure") -> tuple[pd.
 def apply_row_styling(row):
     """Apply conditional styling to DataFrame rows based on delay."""
     if row["Status"] == "Delayed":
-        return ["background-color: #ff4444; color: white"] * len(row)
+        return ["background-color: #cc0000; color: white"] * len(row)
     return [""] * len(row)
 
 
