@@ -74,6 +74,7 @@ def format_journey_data(journeys: list, sort_by: str = "departure") -> tuple[pd.
 
         data.append({
             "ID": idx,
+            "Date": departure_time.strftime("%Y-%m-%d"),
             "Provider": provider,
             "Train": train_number,
             "From": departure_station,
@@ -106,7 +107,7 @@ def format_journey_data(journeys: list, sort_by: str = "departure") -> tuple[pd.
 def apply_row_styling(row):
     """Apply conditional styling to DataFrame rows based on delay."""
     if row["Status"] == "Delayed":
-        return ["background-color: #ffcccc"] * len(row)
+        return ["background-color: #ff4444; color: white"] * len(row)
     return [""] * len(row)
 
 
