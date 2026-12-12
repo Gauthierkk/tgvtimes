@@ -21,7 +21,7 @@ help:
 	@echo "  make data-playground - Run the API playground for exploration"
 	@echo "  make update-stations - Update station configuration"
 	@echo "  make install         - Install dependencies using uv"
-	@echo "  make test            - Run tests (to be implemented)"
+	@echo "  make test            - Run tests"
 	@echo "  make lint            - Run ruff linter and formatter checks"
 	@echo "  make lint-fix        - Auto-fix linting issues"
 	@echo "  make format          - Format code with ruff"
@@ -45,7 +45,7 @@ install:
 
 test:
 	@echo "Running tests..."
-	@echo "Tests not yet implemented"
+	$(ACTIVATE) pytest tests/
 
 lint:
 	@echo "Running ruff checks..."
