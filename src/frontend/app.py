@@ -23,8 +23,9 @@ try:
     # Try Streamlit secrets first (for cloud deployment)
     API_KEY = st.secrets.get("SNCF_API_KEY")
 except (AttributeError, FileNotFoundError):
-    # Fall back to environment variable (for local development)
-    API_KEY = os.getenv("SNCF_API_KEY")
+    API_KEY = None
+# Fall back to environment variable (for local development)
+API_KEY = API_KEY or os.getenv("SNCF_API_KEY")
 
 # Set up logging
 logger = get_logger(__name__)
@@ -60,6 +61,12 @@ except Exception as e:
     STATION_CONFIG = {}
 
 
+@st.cache_resource
+def get_client(api_key: str) -> SNCFAPIClient:
+    """Create the API client once, so reruns reuse its HTTPS connection."""
+    return SNCFAPIClient(api_key)
+
+
 def main():
     """Main Streamlit application entry point."""
     logger.info("Starting TGV Times Dashboard")
@@ -81,7 +88,7 @@ def main():
 
     # Initialize API client
     try:
-        client = SNCFAPIClient(API_KEY)
+        client = get_client(API_KEY)
         logger.debug("API client initialized successfully")
     except Exception as e:
         logger.error(f"Failed to initialize API client: {e}")
@@ -265,28 +272,23 @@ def main():
 
                     # Get all journeys from/to this station
                     # We need to query all connected stations
-                    all_journeys = []
+                    others = connections if station_filter == "All" else [station_filter]
+                    other_ids = [STATION_CONFIG[other]["id"] for other in others]
 
                     if board_type == "Departures":
                         # For departures, query from this station to all connected stations
-                        destinations = connections if station_filter == "All" else [station_filter]
-
-                        for dest in destinations:
-                            dest_id = STATION_CONFIG[dest]["id"]
-                            journeys = client.get_journeys(
-                                station_id, dest_id, count=result_limit, datetime=datetime_filter
-                            )
-                            all_journeys.extend(journeys)
+                        routes = [(station_id, other_id) for other_id in other_ids]
                     else:  # Arrivals
                         # For arrivals, query from all connected stations to this station
-                        origins = connections if station_filter == "All" else [station_filter]
+                        routes = [(other_id, station_id) for other_id in other_ids]
 
-                        for origin in origins:
-                            origin_id = STATION_CONFIG[origin]["id"]
-                            journeys = client.get_journeys(
-                                origin_id, station_id, count=result_limit, datetime=datetime_filter
-                            )
-                            all_journeys.extend(journeys)
+                    all_journeys = [
+                        journey
+                        for journeys in client.get_journeys_for_routes(
+                            routes, count=result_limit, datetime=datetime_filter
+                        )
+                        for journey in journeys
+                    ]
 
                     logger.info(f"Retrieved {len(all_journeys)} total journeys")
 
@@ -304,12 +306,17 @@ def main():
 
                     logger.info(f"Searching for train number: {train_number}")
 
-                    # Get all station IDs
-                    station_ids = [STATION_CONFIG[station]["id"] for station in all_stations]
+                    # Search each configured connection, in both directions.
+                    # Station pairs with no direct connection cannot match.
+                    routes = [
+                        (station["id"], STATION_CONFIG[connection]["id"])
+                        for station in STATION_CONFIG.values()
+                        for connection in station.get("connections", [])
+                    ]
 
                     # Search for train by number
                     all_journeys = client.search_train_by_number(
-                        train_number, station_ids, datetime=datetime_filter
+                        train_number, routes, datetime=datetime_filter
                     )
 
                     logger.info(f"Retrieved {len(all_journeys)} journeys for train {train_number}")
