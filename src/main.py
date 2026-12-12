@@ -1,17 +1,20 @@
+import os
 from datetime import datetime
 
 import requests
 import streamlit as st
 
-API_KEY = "REMOVED_SNCF_API_KEY"
+API_KEY = os.getenv("SNCF_API_KEY")
 BASE_URL = "https://api.navitia.io/v1/"
 
 
 def get_station_id(station_name):
     """Get the station ID from the station name."""
     response = requests.get(
-        f"{BASE_URL}coverage/sncf/places?q={station_name}&type[]=stop_area",
+        f"{BASE_URL}coverage/sncf/places",
+        params={"q": station_name, "type[]": "stop_area"},
         headers={"Authorization": API_KEY},
+        timeout=10,
     )
     response.raise_for_status()
     places = response.json().get("places")
@@ -23,8 +26,10 @@ def get_station_id(station_name):
 def get_next_departures(departure_station_id, arrival_station_id):
     """Get the next departures from a station to another."""
     response = requests.get(
-        f"{BASE_URL}coverage/sncf/journeys?from={departure_station_id}&to={arrival_station_id}",
+        f"{BASE_URL}coverage/sncf/journeys",
+        params={"from": departure_station_id, "to": arrival_station_id},
         headers={"Authorization": API_KEY},
+        timeout=15,
     )
     response.raise_for_status()
     return response.json().get("journeys")
@@ -32,6 +37,10 @@ def get_next_departures(departure_station_id, arrival_station_id):
 
 def main():
     st.title("TGV Times")
+
+    if not API_KEY:
+        st.error("API key not configured. Please set SNCF_API_KEY in your environment.")
+        return
 
     departure_station = st.text_input("Departure Station", "Paris Gare de Lyon")
     arrival_station = st.text_input("Arrival Station", "Lyon Part-Dieu")
