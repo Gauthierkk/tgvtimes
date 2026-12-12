@@ -34,10 +34,7 @@ class LoggerConfig:
             return
 
         # Create formatter with aligned fields
-        formatter = logging.Formatter(
-            fmt=cls.LOG_FORMAT,
-            datefmt=cls.DATE_FORMAT
-        )
+        formatter = logging.Formatter(fmt=cls.LOG_FORMAT, datefmt=cls.DATE_FORMAT)
 
         # Console handler (stdout)
         console_handler = logging.StreamHandler(sys.stdout)
@@ -45,7 +42,7 @@ class LoggerConfig:
         console_handler.setFormatter(formatter)
 
         # File handler
-        file_handler = logging.FileHandler(cls.LOG_FILE, mode='a', encoding='utf-8')
+        file_handler = logging.FileHandler(cls.LOG_FILE, mode="a", encoding="utf-8")
         file_handler.setLevel(logging.DEBUG)  # Log everything to file
         file_handler.setFormatter(formatter)
 

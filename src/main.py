@@ -6,6 +6,7 @@ import streamlit as st
 API_KEY = "REMOVED_SNCF_API_KEY"
 BASE_URL = "https://api.navitia.io/v1/"
 
+
 def get_station_id(station_name):
     """Get the station ID from the station name."""
     response = requests.get(
@@ -18,6 +19,7 @@ def get_station_id(station_name):
         return places[0]["id"]
     return None
 
+
 def get_next_departures(departure_station_id, arrival_station_id):
     """Get the next departures from a station to another."""
     response = requests.get(
@@ -26,6 +28,7 @@ def get_next_departures(departure_station_id, arrival_station_id):
     )
     response.raise_for_status()
     return response.json().get("journeys")
+
 
 def main():
     st.title("TGV Times")
@@ -51,7 +54,9 @@ def main():
             if journeys:
                 st.subheader("Next Departures")
                 for journey in journeys:
-                    departure_time = datetime.strptime(journey["departure_date_time"], "%Y%m%dT%H%M%S")
+                    departure_time = datetime.strptime(
+                        journey["departure_date_time"], "%Y%m%dT%H%M%S"
+                    )
                     arrival_time = datetime.strptime(journey["arrival_date_time"], "%Y%m%dT%H%M%S")
                     duration_in_seconds = journey["duration"]
                     duration_in_minutes = duration_in_seconds // 60
@@ -64,6 +69,7 @@ def main():
                     st.write("---")
             else:
                 st.warning("No upcoming journeys found.")
+
 
 if __name__ == "__main__":
     main()

@@ -61,7 +61,7 @@ class SNCFAPIClient:
         departure_station_id: str,
         arrival_station_id: str,
         count: int = 20,
-        datetime: str | None = None
+        datetime: str | None = None,
     ) -> list[dict[str, Any]]:
         """
         Get journey information between two stations.
@@ -111,10 +111,7 @@ class SNCFAPIClient:
             raise
 
     def search_train_by_number(
-        self,
-        train_number: str,
-        stations: list[str],
-        datetime: str | None = None
+        self, train_number: str, stations: list[str], datetime: str | None = None
     ) -> list[dict[str, Any]]:
         """
         Search for trains by train number across all station pairs.
@@ -133,13 +130,10 @@ class SNCFAPIClient:
 
             # Search through all possible station pairs
             for dep_idx, departure_id in enumerate(stations):
-                for arrival_id in stations[dep_idx + 1:]:
+                for arrival_id in stations[dep_idx + 1 :]:
                     try:
                         journeys = self.get_journeys(
-                            departure_id,
-                            arrival_id,
-                            count=50,
-                            datetime=datetime
+                            departure_id, arrival_id, count=50, datetime=datetime
                         )
 
                         # Filter for matching train number

@@ -25,12 +25,8 @@ def format_journey_data(journeys: list, sort_by: str = "departure") -> tuple[pd.
     """
     data = []
     for idx, journey in enumerate(journeys):
-        departure_time = datetime.strptime(
-            journey["departure_date_time"], "%Y%m%dT%H%M%S"
-        )
-        arrival_time = datetime.strptime(
-            journey["arrival_date_time"], "%Y%m%dT%H%M%S"
-        )
+        departure_time = datetime.strptime(journey["departure_date_time"], "%Y%m%dT%H%M%S")
+        arrival_time = datetime.strptime(journey["arrival_date_time"], "%Y%m%dT%H%M%S")
 
         # Extract station names and provider from sections
         sections = journey.get("sections", [])
@@ -72,23 +68,25 @@ def format_journey_data(journeys: list, sort_by: str = "departure") -> tuple[pd.
         duration_hours = duration_minutes // 60
         duration_mins = duration_minutes % 60
 
-        data.append({
-            "ID": idx,
-            "Date": departure_time.strftime("%Y-%m-%d"),
-            "Provider": provider,
-            "Train": train_number,
-            "From": departure_station,
-            "To": arrival_station,
-            "Departure": departure_time.strftime("%H:%M"),
-            "Arrival": arrival_time.strftime("%H:%M"),
-            "Duration": f"{duration_hours}h{duration_mins:02d}",
-            "Dep. Delay": departure_delay,
-            "Arr. Delay": arrival_delay,
-            "Status": "Delayed" if (departure_delay > 5 or arrival_delay > 5) else "On Time",
-            # Store actual datetime objects for sorting
-            "_departure_dt": departure_time,
-            "_arrival_dt": arrival_time,
-        })
+        data.append(
+            {
+                "ID": idx,
+                "Date": departure_time.strftime("%Y-%m-%d"),
+                "Provider": provider,
+                "Train": train_number,
+                "From": departure_station,
+                "To": arrival_station,
+                "Departure": departure_time.strftime("%H:%M"),
+                "Arrival": arrival_time.strftime("%H:%M"),
+                "Duration": f"{duration_hours}h{duration_mins:02d}",
+                "Dep. Delay": departure_delay,
+                "Arr. Delay": arrival_delay,
+                "Status": "Delayed" if (departure_delay > 5 or arrival_delay > 5) else "On Time",
+                # Store actual datetime objects for sorting
+                "_departure_dt": departure_time,
+                "_arrival_dt": arrival_time,
+            }
+        )
 
     df = pd.DataFrame(data)
 
