@@ -1,0 +1,13 @@
+// The station board: static pages in public/, the API in src/worker.js.
+// The Navitia key is the secret SNCF_API_KEY (set with `wrangler secret put SNCF_API_KEY`).
+{
+  "name": "tgvtimes",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-01",
+  // Only /api/* runs the Worker. Requests for the pages are free and do not count.
+  "assets": { "directory": "./public", "run_worker_first": ["/api/*"] },
+  "routes": [{ "pattern": "tgvtimes.gauthierkelly.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+}
