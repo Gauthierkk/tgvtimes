@@ -1,6 +1,8 @@
-// The stations the board knows, with their Navitia stop area and their direct high-speed links.
-// The IDs come from /coverage/sncf/places (checked 2026-12-13). The API accepts only these.
-const SNC = (uuid, kind = 'LMU') => `stop_area:SNC:FR::${kind}:${uuid}:`;
+// The stations the board knows, with their Navitia stop point and their direct high-speed links.
+// A stop point (the train platforms) is used, not the stop area (the whole station). The trains are the
+// same, but an answer for a stop area is 4 to 5 times larger: it lists every line of the station for
+// each journey. Checked on all routes on 2026-12-14. Each station has one stop point for these trains.
+const SNC = (uuid, kind = 'LMU') => `stop_point:SNC:VSP:FR::${kind}:${uuid}:`;
 
 export const STATIONS = {
   'Bordeaux': { id: SNC('730a5a90-cb0a-11e8-8bfa-f784c1c7c611'), connections: ['Paris Montparnasse'] },
@@ -14,7 +16,7 @@ export const STATIONS = {
     connections: ['Paris Gare de Lyon', 'Lyon Part-Dieu', 'Aix-en-Provence TGV'],
   },
   'Paris Gare de Lyon': {
-    id: 'stop_area:IDFM:73626',
+    id: SNC('6451bcf0-cb0a-11e8-8bfa-f784c1c7c611'),
     connections: ['Aix-en-Provence TGV', 'Lyon Part-Dieu', 'Marseille Saint-Charles'],
   },
   'Lyon Part-Dieu': {

@@ -5,7 +5,8 @@ import { STATIONS } from './stations.js';
 
 const NAVITIA = 'https://api.navitia.io/v1/coverage/sncf/journeys';
 const COUNTS = ['5', '10', '25'];
-const CACHE_SECONDS = 60;
+const CACHE_SECONDS = 60; // today and tomorrow: delays change
+const CACHE_SECONDS_LATER = 600; // later days: the timetable only
 
 const json = (body, status = 200, cache = 'no-store') =>
   new Response(JSON.stringify(body), {
@@ -45,13 +46,13 @@ async function journeys(q, env) {
   url.searchParams.set('disable_geojson', 'true');
   const res = await fetch(url, { headers: { authorization: env.SNCF_API_KEY }, signal: AbortSignal.timeout(15000) });
   // Navitia answers 404 "no_solution" when no train runs. That is an empty board, not an error.
-  if (res.status === 404) return json({ rows: [], next: null }, 200, `public, max-age=${CACHE_SECONDS}`);
+  if (res.status === 404) return json({ rows: [], next: null }, 200, `public, max-age=${q.date > parisDay(1) ? CACHE_SECONDS_LATER : CACHE_SECONDS}`);
   if (!res.ok) {
     console.error(`navitia ${res.status} for ${q.from} > ${q.to}`);
     return json({ error: 'The train data service did not answer.' }, 502);
   }
   const list = (await res.json()).journeys ?? [];
-  return json({ rows: toRows(list), next: nextStart(list) }, 200, `public, max-age=${CACHE_SECONDS}`);
+  return json({ rows: toRows(list), next: nextStart(list) }, 200, `public, max-age=${q.date > parisDay(1) ? CACHE_SECONDS_LATER : CACHE_SECONDS}`);
 }
 
 export default {
