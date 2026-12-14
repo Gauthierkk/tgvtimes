@@ -5,8 +5,8 @@ const message = document.getElementById('message');
 const table = document.getElementById('board');
 const stats = document.getElementById('stats');
 const title = document.getElementById('title');
-const MAX_PAGES = 10; // a train number search reads one day of each route
-const PAGE_SIZE = 10; // small pages keep each Worker request far below the 10 ms CPU limit
+const MAX_PAGES = 4; // a train number search reads one day of each route
+const PAGE_SIZE = 25; // large pages mean fewer calls to the train data service (its quota counts calls)
 let stations = {};
 let run = 0;
 
