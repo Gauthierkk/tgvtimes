@@ -5,7 +5,8 @@ const message = document.getElementById('message');
 const table = document.getElementById('board');
 const stats = document.getElementById('stats');
 const title = document.getElementById('title');
-const MAX_PAGES = 4; // a train number search reads one day of each route, 25 trains for each page
+const MAX_PAGES = 10; // a train number search reads one day of each route
+const PAGE_SIZE = 10; // small pages keep each Worker request far below the 10 ms CPU limit
 let stations = {};
 let run = 0;
 
@@ -77,7 +78,7 @@ async function wholeDay(from, to, date) {
   const rows = [];
   let time = '00:00';
   for (let page = 0; page < MAX_PAGES; page++) {
-    const body = await api('/api/journeys', { from, to, date, time, count: 25 });
+    const body = await api('/api/journeys', { from, to, date, time, count: PAGE_SIZE });
     rows.push(...body.rows.filter((r) => day(r.departure) === date));
     if (!body.next || !body.next.startsWith(date)) break;
     time = body.next.slice(11);
