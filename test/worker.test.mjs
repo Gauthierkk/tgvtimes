@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nextStart, provider, toRows } from '../src/journeys.js';
-import worker, { readQuery } from '../src/worker.js';
+import { nextStart, provider, toRows } from '../worker/journeys.js';
+import worker, { readQuery } from '../worker/worker.js';
 
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());
 
